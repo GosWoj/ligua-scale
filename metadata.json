@@ -1,0 +1,10 @@
+{
+  "name": "Remix Sentence Generator and Translator",
+  "description": "Generate random, natural German and English sentences tailored to CEFR difficulty levels, with native pronunciations, instant translations, and a vocabulary progress tracker.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
