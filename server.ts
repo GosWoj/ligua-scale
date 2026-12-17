@@ -7,6 +7,7 @@ import { FALLBACK_SENTENCES } from "./serverFallback";
 import { cleanAndParseJSON } from "./src/utils/jsonParser";
 import { validateGenerateParams } from "./src/utils/apiValidation";
 import { GenerationMode, ModelSource } from "./src/types";
+import { normalizeGermanVocabulary } from "./src/utils/germanVocab";
 
 dotenv.config();
 
@@ -126,7 +127,11 @@ For each sentence:
 1. Match CEFR ${difficulty} grammar and vocabulary naturally (sound like a native speaker, not a textbook robot).
 2. Provide an accurate, natural ${oppositeLangFull} translation.
 3. Provide a brief English context label (3-6 words).
-4. Extract 2-4 key vocabulary words or short phrases copied verbatim from the ${targetLangFull} sentence, with concise ${oppositeLangFull} translations and part of speech.`;
+4. Extract 2-4 key vocabulary words or short phrases copied verbatim from the ${targetLangFull} sentence, with concise ${oppositeLangFull} translations and part of speech.${
+        language === "de"
+          ? ' For every German noun, include its grammatical article in "gender" ("der", "die", "das", or "plural") and its plural form in "plural" (e.g., "die Bücher" or "— (uncountable)").'
+          : ""
+      }`;
 
       systemInstruction = `You are a native-level German and English language tutor.
 ${cefrGuidelines}
@@ -140,7 +145,11 @@ Requirements:
 2. Connect all ${count} sentences smoothly into a realistic situation.
 3. Provide a natural ${oppositeLangFull} translation of the whole paragraph.
 4. Provide a brief English situational context label.
-5. Extract ${minVocab}-${maxVocab} distinct key vocabulary words or short phrases copied verbatim from the ${targetLangFull} paragraph (spread across the sentences), each with its ${oppositeLangFull} translation and part of speech.`;
+5. Extract ${minVocab}-${maxVocab} distinct key vocabulary words or short phrases copied verbatim from the ${targetLangFull} paragraph (spread across the sentences), each with its ${oppositeLangFull} translation and part of speech.${
+        language === "de"
+          ? ' For every German noun, include its grammatical article in "gender" ("der", "die", "das", or "plural") and its plural form in "plural" (e.g., "die Bücher").'
+          : ""
+      }`;
 
       systemInstruction = `You are a native-level German and English language tutor.
 ${cefrGuidelines}
@@ -186,6 +195,17 @@ Return a JSON array containing EXACTLY 1 object representing the entire ${count}
                 pos: {
                   type: "string" as const,
                   description: "Part of speech (noun, verb, adjective, phrase, adverb, idiom).",
+                },
+                gender: {
+                  type: "string" as const,
+                  enum: ["der", "die", "das", "plural"],
+                  description:
+                    "For German nouns only: grammatical article ('der' masculine, 'die' feminine, 'das' neuter, 'plural' if inherently plural).",
+                },
+                plural: {
+                  type: "string" as const,
+                  description:
+                    "For German nouns only: plural form (e.g., 'die Bücher' or '— (uncountable)').",
                 },
               },
               required: ["word", "translation", "pos"],
@@ -314,7 +334,10 @@ Return a JSON array containing EXACTLY 1 object representing the entire ${count}
         language,
         difficulty,
         context: (s.context || `${difficulty} ${targetLangFull} practice`).trim(),
-        vocabulary: Array.isArray(s.vocabulary) ? s.vocabulary : [],
+        vocabulary: normalizeGermanVocabulary(
+          Array.isArray(s.vocabulary) ? s.vocabulary : [],
+          language
+        ),
         mode,
         sentenceCount: isStory ? count : 1,
         isFallback: usedFallback,

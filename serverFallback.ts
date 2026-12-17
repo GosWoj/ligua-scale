@@ -6,6 +6,8 @@ export interface FallbackSentence {
     word: string;
     translation: string;
     pos: string;
+    gender?: "der" | "die" | "das" | "plural";
+    plural?: string;
   }[];
 }
 
@@ -19,7 +21,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         vocabulary: [
           { word: "Entschuldigung", translation: "excuse me", pos: "phrase" },
           { word: "wo", translation: "where", pos: "adverb" },
-          { word: "Bahnhof", translation: "train station", pos: "noun" }
+          { word: "Bahnhof", translation: "train station", pos: "noun", gender: "der", plural: "die Bahnhöfe" }
         ]
       },
       {
@@ -29,7 +31,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         vocabulary: [
           { word: "möchte", translation: "would like", pos: "verb" },
           { word: "kaltes", translation: "cold", pos: "adjective" },
-          { word: "Wasser", translation: "water", pos: "noun" }
+          { word: "Wasser", translation: "water", pos: "noun", gender: "das", plural: "— (uncountable)" }
         ]
       },
       {
@@ -47,7 +49,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         translation: "The book is very interesting and cheap.",
         context: "Shopping or discussing items",
         vocabulary: [
-          { word: "Buch", translation: "book", pos: "noun" },
+          { word: "Buch", translation: "book", pos: "noun", gender: "das", plural: "die Bücher" },
           { word: "interessant", translation: "interesting", pos: "adjective" },
           { word: "billig", translation: "cheap", pos: "adjective" }
         ]
@@ -57,7 +59,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         translation: "My brother is learning German at home today.",
         context: "Talking about family daily routines",
         vocabulary: [
-          { word: "Bruder", translation: "brother", pos: "noun" },
+          { word: "Bruder", translation: "brother", pos: "noun", gender: "der", plural: "die Brüder" },
           { word: "heute", translation: "today", pos: "adverb" },
           { word: "zu Hause", translation: "at home", pos: "phrase" }
         ]
@@ -70,7 +72,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         context: "Talking about past weekend activities",
         vocabulary: [
           { word: "Gestern", translation: "yesterday", pos: "adverb" },
-          { word: "Großeltern", translation: "grandparents", pos: "noun" },
+          { word: "Großeltern", translation: "grandparents", pos: "noun", gender: "plural", plural: "die Großeltern" },
           { word: "auf dem Land", translation: "in the countryside", pos: "phrase" }
         ]
       },
@@ -80,8 +82,8 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         context: "Planning grocery shopping",
         vocabulary: [
           { word: "müssen", translation: "must / have to", pos: "verb" },
-          { word: "Obst", translation: "fruit", pos: "noun" },
-          { word: "Gemüse", translation: "vegetables", pos: "noun" }
+          { word: "Obst", translation: "fruit", pos: "noun", gender: "das", plural: "— (uncountable)" },
+          { word: "Gemüse", translation: "vegetables", pos: "noun", gender: "das", plural: "die Gemüse" }
         ]
       },
       {
@@ -99,7 +101,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         translation: "I like the coat, but it is too expensive.",
         context: "Shopping for clothes",
         vocabulary: [
-          { word: "Mantel", translation: "coat", pos: "noun" },
+          { word: "Mantel", translation: "coat", pos: "noun", gender: "der", plural: "die Mäntel" },
           { word: "gefällt mir", translation: "pleases me / I like", pos: "phrase" },
           { word: "teuer", translation: "expensive", pos: "adjective" }
         ]
@@ -113,7 +115,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         vocabulary: [
           { word: "genug", translation: "enough", pos: "adverb" },
           { word: "gespart", translation: "saved", pos: "verb" },
-          { word: "Weltreise", translation: "world trip", pos: "noun" }
+          { word: "Weltreise", translation: "world trip", pos: "noun", gender: "die", plural: "die Weltreisen" }
         ]
       },
       {
@@ -121,9 +123,9 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         translation: "Environmental protection is an important topic in our society nowadays.",
         context: "Discussing current social issues",
         vocabulary: [
-          { word: "Umweltschutz", translation: "environmental protection", pos: "noun" },
+          { word: "Umweltschutz", translation: "environmental protection", pos: "noun", gender: "der", plural: "— (singular)" },
           { word: "heutzutage", translation: "nowadays", pos: "adverb" },
-          { word: "Gesellschaft", translation: "society", pos: "noun" }
+          { word: "Gesellschaft", translation: "society", pos: "noun", gender: "die", plural: "die Gesellschaften" }
         ]
       },
       {
@@ -144,7 +146,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         context: "Expressing professional opinions in discussions",
         vocabulary: [
           { word: "überzeugt", translation: "convinced", pos: "adjective" },
-          { word: "lebenslanges Lernen", translation: "lifelong learning", pos: "noun" },
+          { word: "lebenslanges Lernen", translation: "lifelong learning", pos: "noun", gender: "das", plural: "— (uncountable)" },
           { word: "unerlässlich", translation: "essential", pos: "adjective" }
         ]
       },
@@ -153,9 +155,9 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         translation: "We should examine the matter thoroughly in order to avoid misunderstandings.",
         context: "Business meeting negotiations",
         vocabulary: [
-          { word: "Angelegenheit", translation: "matter / affair", pos: "noun" },
+          { word: "Angelegenheit", translation: "matter / affair", pos: "noun", gender: "die", plural: "die Angelegenheiten" },
           { word: "gründlich", translation: "thoroughly", pos: "adverb" },
-          { word: "Missverständnisse", translation: "misunderstandings", pos: "noun" }
+          { word: "Missverständnisse", translation: "misunderstandings", pos: "noun", gender: "plural", plural: "die Missverständnisse" }
         ]
       },
       {
@@ -165,7 +167,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         vocabulary: [
           { word: "Obwohl", translation: "although", pos: "conjunction" },
           { word: "langfristig", translation: "long-term", pos: "adjective" },
-          { word: "Vorteile", translation: "advantages", pos: "noun" }
+          { word: "Vorteile", translation: "advantages", pos: "noun", gender: "plural", plural: "die Vorteile" }
         ]
       }
     ],
@@ -186,8 +188,8 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         context: "Corporate strategy discussion",
         vocabulary: [
           { word: "unaufhaltsame", translation: "unstoppable", pos: "adjective" },
-          { word: "Wandel", translation: "change / transformation", pos: "noun" },
-          { word: "Anpassung", translation: "adaptation", pos: "noun" }
+          { word: "Wandel", translation: "change / transformation", pos: "noun", gender: "der", plural: "— (singular)" },
+          { word: "Anpassung", translation: "adaptation", pos: "noun", gender: "die", plural: "die Anpassungen" }
         ]
       }
     ],
@@ -199,7 +201,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         vocabulary: [
           { word: "differenzierte", translation: "nuanced / sophisticated", pos: "adjective" },
           { word: "entbehrt", translation: "lacks / is devoid of", pos: "verb" },
-          { word: "Grundlage", translation: "foundation / basis", pos: "noun" }
+          { word: "Grundlage", translation: "foundation / basis", pos: "noun", gender: "die", plural: "die Grundlagen" }
         ]
       },
       {
@@ -209,7 +211,7 @@ export const FALLBACK_SENTENCES: Record<"de" | "en", Record<string, FallbackSent
         vocabulary: [
           { word: "unbestritten", translation: "undisputed", pos: "adjective" },
           { word: "subtile", translation: "subtle", pos: "adjective" },
-          { word: "Missständen", translation: "grievances / anomalies", pos: "noun" }
+          { word: "Missständen", translation: "grievances / anomalies", pos: "noun", gender: "plural", plural: "die Missstände" }
         ]
       }
     ]

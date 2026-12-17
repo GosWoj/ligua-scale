@@ -12,12 +12,13 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { GeneratedSentence } from "../types";
+import { GapFocus, GeneratedSentence } from "../types";
 import { buildGapExercises, checkGapAnswer, MultiGapExercise } from "../utils/gapFill";
 
 interface GrammarGapFillProps {
   sentences: GeneratedSentence[];
   desiredGapCount: number;
+  gapFocus: GapFocus;
   isGenerating: boolean;
   onGenerateNext: () => void;
   onPlayAudio: (text: string, lang: "de" | "en") => void;
@@ -25,9 +26,16 @@ interface GrammarGapFillProps {
   speakingText: string | null;
 }
 
+const FOCUS_LABELS: Record<GapFocus, string> = {
+  vocabulary: "Vocabulary Focus",
+  articles: "Articles & Cases",
+  verbs: "Verbs & Prefixes",
+};
+
 export const GrammarGapFill: React.FC<GrammarGapFillProps> = ({
   sentences,
   desiredGapCount,
+  gapFocus,
   isGenerating,
   onGenerateNext,
   onPlayAudio,
@@ -46,11 +54,11 @@ export const GrammarGapFill: React.FC<GrammarGapFillProps> = ({
       return;
     }
 
-    const built = buildGapExercises(sentences, desiredGapCount);
+    const built = buildGapExercises(sentences, desiredGapCount, gapFocus);
     setExercises(built);
     setCurrentIndex(0);
     setShowFullTranslation(false);
-  }, [sentences, desiredGapCount]);
+  }, [sentences, desiredGapCount, gapFocus]);
 
   if (sentences.length === 0) {
     return (
@@ -179,6 +187,9 @@ export const GrammarGapFill: React.FC<GrammarGapFillProps> = ({
           </span>
           <span className="px-2 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase text-slate-500 bg-slate-100 rounded">
             Level {currentExercise.difficulty}
+          </span>
+          <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase text-indigo-600 bg-indigo-50 border border-indigo-100 rounded">
+            {FOCUS_LABELS[currentExercise.focus]}
           </span>
         </div>
 

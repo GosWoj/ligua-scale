@@ -1,7 +1,13 @@
+export type GermanGender = "der" | "die" | "das" | "plural";
+
+export type GapFocus = "vocabulary" | "articles" | "verbs";
+
 export interface VocabularyWord {
   word: string;
   translation: string;
   pos: string; // Part of speech, e.g., "noun", "verb", "adjective"
+  gender?: GermanGender;
+  plural?: string;
 }
 
 export type GenerationMode = "cards" | "story";
@@ -34,6 +40,8 @@ export interface LearnedWord {
   word: string;
   translation: string;
   pos: string;
+  gender?: GermanGender;
+  plural?: string;
   sentenceId: string;
   sentenceContext: string;
   difficulty: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";

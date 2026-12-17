@@ -102,6 +102,64 @@ describe("gapFill utilities", () => {
     expect(singleCardExercise[0].gaps.length).toBe(1);
   });
 
+  it("targets German articles and contractions in 'articles' gap focus", () => {
+    const story: GeneratedSentence = {
+      id: "art-1",
+      original: "Der Mann geht in die Stadt und kauft ein Buch im Laden.",
+      translation: "The man goes into the city and buys a book in the shop.",
+      language: "de",
+      difficulty: "A1",
+      context: "Shopping trip",
+      mode: "story",
+      sentenceCount: 2,
+      vocabulary: [
+        { word: "Mann", translation: "man", pos: "noun", gender: "der" },
+        { word: "Buch", translation: "book", pos: "noun", gender: "das" },
+      ],
+    };
+
+    const ex = buildSingleTextMultiGapExercise(story, 4, "articles");
+    expect(ex.focus).toBe("articles");
+    expect(ex.gaps.map((g) => g.targetWord)).toEqual(["Der", "die", "ein", "im"]);
+  });
+
+  it("targets German verbs and separable prefixes in 'verbs' gap focus", () => {
+    const story: GeneratedSentence = {
+      id: "verb-1",
+      original: "Ich kaufe jeden Samstag im Supermarkt ein und trinke dann Kaffee.",
+      translation: "I shop at the supermarket every Saturday and then drink coffee.",
+      language: "de",
+      difficulty: "A2",
+      context: "Weekend errands",
+      mode: "story",
+      sentenceCount: 2,
+      vocabulary: [
+        { word: "kaufe", translation: "shop / buy", pos: "verb" },
+        { word: "Supermarkt", translation: "supermarket", pos: "noun", gender: "der" },
+      ],
+    };
+
+    const ex = buildSingleTextMultiGapExercise(story, 2, "verbs");
+    expect(ex.focus).toBe("verbs");
+    expect(ex.gaps.map((g) => g.targetWord)).toContain("kaufe");
+    expect(ex.gaps.map((g) => g.targetWord)).toContain("trinke");
+
+    const sepSentence: GeneratedSentence = {
+      id: "verb-2",
+      original: "Ich kaufe heute ein.",
+      translation: "I am shopping today.",
+      language: "de",
+      difficulty: "A1",
+      context: "Errands",
+      mode: "story",
+      sentenceCount: 1,
+      vocabulary: [{ word: "kaufe", translation: "buy", pos: "verb" }],
+    };
+    const sepEx = buildSingleTextMultiGapExercise(sepSentence, 2, "verbs");
+    expect(sepEx.gaps.map((g) => g.targetWord)).toEqual(["kaufe", "ein"]);
+    expect(sepEx.gaps[1].cluePos).toBe("prefix");
+  });
+
   it("identifies due words correctly based on SRS nextReviewDate", () => {
     const now = new Date("2026-12-17T12:00:00.000Z");
     const words: LearnedWord[] = [

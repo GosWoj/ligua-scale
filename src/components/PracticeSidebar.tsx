@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowRightLeft, FileText, Layers, RefreshCw } from "lucide-react";
-import { GenerationMode } from "../types";
+import { GapFocus, GenerationMode } from "../types";
 
 interface PracticeSidebarProps {
   practiceMode: "cards" | "gap-fill";
@@ -12,6 +12,8 @@ interface PracticeSidebarProps {
   onSelectCount: (num: number) => void;
   generationMode: GenerationMode;
   onSelectGenerationMode: (mode: GenerationMode) => void;
+  gapFocus: GapFocus;
+  onSelectGapFocus: (focus: GapFocus) => void;
   isGenerating: boolean;
   onGenerate: () => void;
 }
@@ -26,6 +28,8 @@ export const PracticeSidebar: React.FC<PracticeSidebarProps> = ({
   onSelectCount,
   generationMode,
   onSelectGenerationMode,
+  gapFocus,
+  onSelectGapFocus,
   isGenerating,
   onGenerate,
 }) => {
@@ -173,6 +177,50 @@ export const PracticeSidebar: React.FC<PracticeSidebarProps> = ({
           </p>
         )}
       </div>
+
+      {/* Grammar-Targeted Gap Focus (Gap Fill mode only) */}
+      {practiceMode === "gap-fill" && (
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-slate-700 block">
+            Gap Drill Focus
+          </label>
+          <div className="grid grid-cols-1 gap-1.5">
+            {(
+              [
+                {
+                  id: "vocabulary" as const,
+                  title: "Vocabulary",
+                  desc: "Key nouns, adjectives, and expressions",
+                },
+                {
+                  id: "articles" as const,
+                  title: "Articles & Cases",
+                  desc: "der / die / das / den / dem & ein / kein",
+                },
+                {
+                  id: "verbs" as const,
+                  title: "Verbs & Prefixes",
+                  desc: "Conjugated verbs, modals & split prefixes",
+                },
+              ]
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onSelectGapFocus(opt.id)}
+                className={`text-left px-3 py-2 rounded-xl border transition-all ${
+                  gapFocus === opt.id
+                    ? "border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900"
+                    : "border-slate-200 hover:border-slate-300 text-slate-700"
+                }`}
+              >
+                <p className="text-xs font-bold leading-tight">{opt.title}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{opt.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Main Action Trigger */}
       <button

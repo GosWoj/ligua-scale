@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import {
+  GapFocus,
   GeneratedSentence,
   GenerationMode,
   LearnedWord,
@@ -63,6 +64,7 @@ export default function App() {
   const [language, setLanguage] = useState<"de" | "en">("de");
   const [difficulty, setDifficulty] = useState<"A1" | "A2" | "B1" | "B2" | "C1" | "C2">("A1");
   const [generationMode, setGenerationMode] = useState<GenerationMode>("cards");
+  const [gapFocus, setGapFocus] = useState<GapFocus>("vocabulary");
 
   // App State
   const [sentences, setSentences] = useState<GeneratedSentence[]>([]);
@@ -343,6 +345,8 @@ export default function App() {
         word: vocab.word,
         translation: vocab.translation,
         pos: vocab.pos,
+        ...(vocab.gender ? { gender: vocab.gender } : {}),
+        ...(vocab.plural ? { plural: vocab.plural } : {}),
         sentenceId: sentence.id,
         sentenceContext: sentence.context,
         difficulty: sentence.difficulty,
@@ -551,6 +555,8 @@ export default function App() {
               onSelectCount={setCount}
               generationMode={generationMode}
               onSelectGenerationMode={setGenerationMode}
+              gapFocus={gapFocus}
+              onSelectGapFocus={setGapFocus}
               isGenerating={isGenerating}
               onGenerate={handleGenerate}
             />
@@ -619,6 +625,7 @@ export default function App() {
                 <GrammarGapFill
                   sentences={sentences}
                   desiredGapCount={count}
+                  gapFocus={gapFocus}
                   isGenerating={isGenerating}
                   onGenerateNext={handleGenerateNext}
                   onPlayAudio={playSpeechText}

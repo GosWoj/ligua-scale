@@ -3,6 +3,7 @@ import { Volume2, VolumeX, CheckCircle2, Bookmark, BookmarkCheck, Mic, MicOff } 
 import { motion, AnimatePresence } from "motion/react";
 import { GeneratedSentence, VocabularyWord } from "../types";
 import { calculateMatchScore } from "../utils/speech";
+import { getGenderBadgeMeta } from "../utils/germanVocab";
 
 interface SentenceCardProps {
   sentence: GeneratedSentence;
@@ -349,13 +350,34 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
             transition={{ duration: 0.2 }}
             className="overflow-hidden pt-5 border-t border-slate-200"
           >
-            <h4 className="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-3">
-              Key Vocabulary (Bookmark words to train in Vocabulary &amp; Quiz)
-            </h4>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
+                Key Vocabulary (Bookmark words to train in Vocabulary &amp; Quiz)
+              </h4>
+              {sentence.language === "de" && (
+                <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-500">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-sky-500" /> der
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" /> die
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> das
+                  </span>
+                </div>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2.5">
               {(sentence.vocabulary || []).map((vocab, index) => {
                 const key = `${vocab.word}-${vocab.translation}`.toLowerCase();
                 const isLearned = learnedWordKeys.has(key);
+                const genderMeta = getGenderBadgeMeta(
+                  vocab.gender,
+                  vocab.pos,
+                  vocab.word,
+                  sentence.language
+                );
 
                 return (
                   <div
@@ -367,15 +389,30 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
                     }`}
                   >
                     <div className="flex flex-col">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {genderMeta && (
+                          <span
+                            title={`${genderMeta.label} noun`}
+                            className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded border ${genderMeta.badgeClass}`}
+                          >
+                            {genderMeta.article}
+                          </span>
+                        )}
                         <span className="font-bold text-slate-800">{vocab.word}</span>
                         <span className="text-[9px] font-mono px-1.5 py-0.5 bg-slate-200/80 text-slate-600 rounded font-semibold uppercase">
                           {vocab.pos}
                         </span>
                       </div>
-                      <span className={`text-[11px] ${isLearned ? "text-emerald-700" : "text-slate-500"}`}>
-                        {vocab.translation}
-                      </span>
+                      <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                        <span className={`text-[11px] ${isLearned ? "text-emerald-700" : "text-slate-500"}`}>
+                          {vocab.translation}
+                        </span>
+                        {vocab.plural && (
+                          <span className="text-[10px] font-mono text-slate-400">
+                            &bull; pl. {vocab.plural}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <button
                       type="button"

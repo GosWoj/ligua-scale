@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { LearnedWord } from "../types";
 import { calculateLearningStreak } from "../utils/streak";
 import { getDueWords, shuffleArray } from "../utils/gapFill";
+import { getGenderBadgeMeta } from "../utils/germanVocab";
 
 interface TrackerDashboardProps {
   learnedWords: LearnedWord[];
@@ -362,28 +363,52 @@ export const TrackerDashboard: React.FC<TrackerDashboardProps> = ({
                       <span className="text-[10px] font-mono tracking-wider uppercase text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
                         {currentQuestion.word.difficulty} &bull; {currentQuestion.word.pos}
                       </span>
-                      <div className="flex items-center justify-center gap-2 mt-2">
-                        <h4 className="text-lg font-bold text-slate-800 font-sans">
-                          &ldquo;{currentQuestion.word.word}&rdquo;
-                        </h4>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onPlayAudio(
-                              currentQuestion.word.word,
-                              currentQuestion.word.language || "de"
-                            )
-                          }
-                          aria-label={`Listen to ${currentQuestion.word.word}`}
-                          className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all ${
-                            speakingText === currentQuestion.word.word
-                              ? "bg-indigo-600 text-white border-indigo-600"
-                              : "bg-slate-50 text-slate-400 hover:text-indigo-600 border-slate-200"
-                          }`}
-                        >
-                          <Volume2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      {(() => {
+                        const qGender = getGenderBadgeMeta(
+                          currentQuestion.word.gender,
+                          currentQuestion.word.pos,
+                          currentQuestion.word.word,
+                          currentQuestion.word.language || "de"
+                        );
+                        return (
+                          <>
+                            <div className="flex items-center justify-center gap-2 mt-2 flex-wrap">
+                              {qGender && (
+                                <span
+                                  className={`text-[11px] font-mono font-extrabold px-2 py-0.5 rounded border ${qGender.badgeClass}`}
+                                >
+                                  {qGender.article}
+                                </span>
+                              )}
+                              <h4 className="text-lg font-bold text-slate-800 font-sans">
+                                &ldquo;{currentQuestion.word.word}&rdquo;
+                              </h4>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onPlayAudio(
+                                    currentQuestion.word.word,
+                                    currentQuestion.word.language || "de"
+                                  )
+                                }
+                                aria-label={`Listen to ${currentQuestion.word.word}`}
+                                className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all ${
+                                  speakingText === currentQuestion.word.word
+                                    ? "bg-indigo-600 text-white border-indigo-600"
+                                    : "bg-slate-50 text-slate-400 hover:text-indigo-600 border-slate-200"
+                                }`}
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            {currentQuestion.word.plural && (
+                              <p className="text-[11px] font-mono text-slate-400 mt-1">
+                                pl. {currentQuestion.word.plural}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <div className="space-y-2">
@@ -581,6 +606,12 @@ export const TrackerDashboard: React.FC<TrackerDashboardProps> = ({
             ) : (
               filteredWords.map((word, idx) => {
                 const srsStatus = formatSrsBadge(word);
+                const wordGender = getGenderBadgeMeta(
+                  word.gender,
+                  word.pos,
+                  word.word,
+                  word.language || "de"
+                );
                 return (
                   <div
                     key={`${word.word}-${word.translation}-${idx}`}
@@ -588,6 +619,14 @@ export const TrackerDashboard: React.FC<TrackerDashboardProps> = ({
                   >
                     <div className="space-y-1 min-w-0 pr-4">
                       <div className="flex items-center gap-2 flex-wrap">
+                        {wordGender && (
+                          <span
+                            title={`${wordGender.label} noun`}
+                            className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded border ${wordGender.badgeClass}`}
+                          >
+                            {wordGender.article}
+                          </span>
+                        )}
                         <strong className="text-slate-800 text-sm font-semibold truncate font-sans">
                           {word.word}
                         </strong>
@@ -609,6 +648,11 @@ export const TrackerDashboard: React.FC<TrackerDashboardProps> = ({
                       </div>
                       <p className="text-slate-600 text-xs font-medium truncate">
                         {word.translation}
+                        {word.plural && (
+                          <span className="text-[11px] font-mono text-slate-400 ml-2">
+                            &bull; pl. {word.plural}
+                          </span>
+                        )}
                       </p>
                       <p className="text-[10px] text-slate-400 truncate italic">
                         Context: {word.sentenceContext}
